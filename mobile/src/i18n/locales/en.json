@@ -1,0 +1,29 @@
+{
+  "common": {
+    "appName": "KLIKNIK",
+    "dashboard": "Dashboard",
+    "ads": "Ads",
+    "campaigns": "Campaigns",
+    "whatsapp": "WhatsApp",
+    "products": "Products",
+    "orders": "Orders",
+    "analytics": "Analytics",
+    "settings": "Settings",
+    "logout": "Logout",
+    "login": "Login",
+    "loading": "Loading...",
+    "noData": "No data",
+    "success": "Success!",
+    "error": "Error"
+  },
+  "nav": {
+    "dashboard": "Home",
+    "ads": "Ads",
+    "campaigns": "Campaigns",
+    "whatsapp": "WA",
+    "products": "Products",
+    "orders": "Orders",
+    "analytics": "Analytics",
+    "settings": "Settings"
+  }
+}

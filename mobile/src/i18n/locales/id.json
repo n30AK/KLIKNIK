@@ -1,0 +1,29 @@
+{
+  "common": {
+    "appName": "KLIKNIK",
+    "dashboard": "Dashboard",
+    "ads": "Iklan",
+    "campaigns": "Kampanye",
+    "whatsapp": "WhatsApp",
+    "products": "Produk",
+    "orders": "Order",
+    "analytics": "Analitik",
+    "settings": "Pengaturan",
+    "logout": "Keluar",
+    "login": "Masuk",
+    "loading": "Memuat...",
+    "noData": "Tidak ada data",
+    "success": "Berhasil!",
+    "error": "Terjadi kesalahan"
+  },
+  "nav": {
+    "dashboard": "Beranda",
+    "ads": "Iklan",
+    "campaigns": "Kampanye",
+    "whatsapp": "WA",
+    "products": "Produk",
+    "orders": "Order",
+    "analytics": "Analitik",
+    "settings": "Settings"
+  }
+}

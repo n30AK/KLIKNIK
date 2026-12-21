@@ -1,0 +1,28 @@
+{
+  "name": "kliknik",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev:web",
+    "dev:web": "cd web && npm run dev",
+    "dev:mobile": "cd mobile && npx expo start",
+    "build": "cd web && npm run build",
+    "db:migrate": "echo 'Use Supabase dashboard or CLI to run migrations'"
+  },
+  "dependencies": {
+    "next": "^14.2.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "react-i18next": "^14.1.0",
+    "i18next": "^23.11.0",
+    "tailwindcss": "^3.4.0",
+    "postcss": "^8.4.0",
+    "autoprefixer": "^10.4.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  }
+}
