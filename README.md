@@ -224,12 +224,189 @@ KLIKNIK/
 
 ---
 
+## ⚡ Edge Functions (Supabase)
+
+Edge Functions yang tersedia di project ini:
+
+### 1. WhatsApp Auto-Reply Service
+**Endpoint:** `POST /functions/v1/whatsapp-auto-reply`
+
+Fungsi untuk mengirim balasan otomatis berdasarkan keyword yang diterima dari WhatsApp.
+
+**Request Body:**
+```json
+{
+  "trigger": "harga",
+  "customer_phone": "+6281234567890",
+  "wa_agent_id": "uuid",
+  "conversation_id": "uuid (optional)"
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "reply": "Halo! Berikut harga produk kami...",
+  "replyType": "text",
+  "matchedRule": "uuid"
+}
+```
+
+### 2. Meta Ads Metrics Sync
+**Endpoint:** `POST /functions/v1/meta-ads-sync`
+
+Fungsi untuk menyinkronkan metrik iklan dari Meta API ke database KLIKNIK.
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "Metrics sync completed",
+  "synced": 45,
+  "accounts_processed": 2,
+  "timestamp": "2026-12-21T15:34:27.190Z"
+}
+```
+
+**Cara Pakai:**
+```powershell
+# Test via curl
+curl -X POST https://ebzuancsoygqisgprojr.supabase.co/functions/v1/whatsapp-auto-reply \
+  -H "Authorization: Bearer YOUR_ANON_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"trigger": "harga", "customer_phone": "+6281234567890"}'
+```
+
+---
+
+## 📡 API Endpoints (REST)
+
+Semua endpoint menggunakan Supabase PostgREST:
+
+**Base URL:** `https://ebzuancsoygqisgprojr.supabase.co/rest/v1`
+
+| Endpoint | Metode | Keterangan |
+|----------|--------|-----------|
+| `/organizations` | GET/POST | Daftar organisasi |
+| `/users` | GET/POST | Daftar pengguna |
+| `/ad_accounts` | GET/POST | Akun Meta Ads |
+| `/campaigns` | GET/POST | Kampanye iklan |
+| `/ad_sets` | GET/POST | Ad sets |
+| `/ads` | GET/POST | Iklan |
+| `/ad_metrics` | GET | Metrik iklan (hariannya) |
+| `/wa_agents` | GET/POST | WhatsApp agents |
+| `/wa_templates` | GET/POST | Template WA |
+| `/conversations` | GET/POST | Percakapan |
+| `/messages` | GET/POST | Pesan |
+| `/auto_reply_rules` | GET/POST | Aturan auto-reply |
+| `/products` | GET/POST | Produk |
+| `/product_sources` | GET/POST | Sumber produk |
+| `/orders` | GET/POST | Order |
+| `/dashboard_snapshots` | GET | Snapshot performa |
+| `/excluded_regions` | GET/POST | Daerah tereksklusi |
+
+**Filter & Query:**
+```
+# Filter by organization (via RLS)
+?organization_id=eq.uuid
+
+# Order by
+?order=created_at.desc
+
+# Limit & Offset
+?limit=20&offset=0
+
+# Select specific columns
+?select=id,name,status
+```
+
+---
+
 ## 🛡️ Keamanan
 
 - **Row Level Security (RLS)** aktif untuk semua tabel
 - Multi-tenant: data hanya bisa diakses oleh organisasi yang beranggota
 - JWT-based authentication via Supabase Auth
 - Service role key hanya untuk server-side
+
+---
+
+## 🚀 Deploy ke Production
+
+### Opsi 1: Vercel (Web — paling cepat)
+
+```bash
+cd web
+npm install
+npm run build          # pastikan build sukses
+
+# Deploy via Vercel CLI
+npx vercel --prod
+```
+
+Set environment variables di Vercel Dashboard → Settings → Environment Variables:
+
+| Variable | Keterangan |
+|----------|-----------|
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://ebzuancsoygqisgprojr.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon/publishable key Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key (server-side only) |
+| `NEXT_PUBLIC_SITE_URL` | URL produksi, mis. `https://kliknik.vercel.app` |
+
+Konfigurasi `web/vercel.json` sudah disiapkan (region `sin1`).
+
+### Opsi 2: Docker (Web)
+
+```bash
+# Build dengan build args
+docker build \
+  --build-arg NEXT_PUBLIC_SUPABASE_URL=https://ebzuancsoygqisgprojr.supabase.co \
+  --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key> \
+  -t kliknik-web ./web
+
+docker run -p 3000:3000 \
+  -e SUPABASE_SERVICE_ROLE_KEY=<service-role-key> \
+  kliknik-web
+
+# Atau menggunakan docker-compose (dari root)
+cp .env.example .env   # lalu isi nilai production
+docker compose up -d --build
+```
+
+Dockerfile memakai output `standalone` Next.js (image kecil, startup cepat).
+Health check: `GET /api/health` → `{"status":"ok","app":"KLIKNIK",...}`
+
+### Opsi 3: Mobile App (EAS Build)
+
+```bash
+cd mobile
+npm install
+npx expo install eas-cli
+eas build:configure           # menghasilkan eas.json (sudah tersedia)
+
+# Build APK preview (tanpa Play Store)
+eas build -p android --profile preview
+
+# Build produksi
+eas build -p android --profile production
+eas build -p ios --profile production
+```
+
+Set secret di EAS:
+```bash
+eas secret:create EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
+```
+
+### Checklist Sebelum Deploy
+
+- [ ] `npm run build` di `web/` sukses (tanpa error type-check)
+- [ ] `npx tsc --noEmit` di `mobile/` sukses
+- [ ] Environment variables terisi (lihat tabel di atas)
+- [ ] Supabase Auth: konfigurasi Site URL & Redirect URLs di Dashboard → Authentication → URL Configuration
+- [ ] Edge Functions (`whatsapp-auto-reply`, `meta-ads-sync`) sudah ACTIVE
+- [ ] Secrets Edge Functions terisi (META_ACCESS_TOKEN, WA_ACCESS_TOKEN, dll.)
+- [ ] Test login: `admin@kliknik.id` / `kliknik123` (akun seed — ganti password di produksi!)
 
 ---
 
