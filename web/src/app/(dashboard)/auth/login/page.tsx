@@ -18,6 +18,12 @@ export default function LoginPage() {
   }, [i18n.language]);
 
   useEffect(() => {
+    // Tampilkan error dari redirect OAuth (mis. /auth/callback gagal)
+    const urlError = new URLSearchParams(window.location.search).get('error');
+    if (urlError) {
+      setError(decodeURIComponent(urlError));
+    }
+
     // Redirect if already logged in
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
@@ -54,6 +60,8 @@ export default function LoginPage() {
     setError('');
 
     try {
+      // Aktifkan kembali setelah Google OAuth dikonfigurasi di
+      // Supabase Dashboard > Authentication > Providers > Google
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -62,7 +70,12 @@ export default function LoginPage() {
       });
 
       if (error) {
-        setError(error.message);
+        setError(
+          error.message.toLowerCase().includes('provider') ||
+          error.message.toLowerCase().includes('not enabled')
+            ? 'Login Google belum diaktifkan. Silakan gunakan login dengan email.'
+            : error.message
+        );
       }
     } catch (err) {
       setError('Terjadi kesalahan. Silakan coba lagi.');

@@ -72,6 +72,8 @@ export default function SignupPage() {
     setError('');
 
     try {
+      // Aktifkan kembali setelah Google OAuth dikonfigurasi di
+      // Supabase Dashboard > Authentication > Providers > Google
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -80,7 +82,12 @@ export default function SignupPage() {
       });
 
       if (error) {
-        setError(error.message);
+        setError(
+          error.message.toLowerCase().includes('provider') ||
+          error.message.toLowerCase().includes('not enabled')
+            ? 'Login Google belum diaktifkan. Silakan gunakan login dengan email.'
+            : error.message
+        );
       }
     } catch (err) {
       setError('Terjadi kesalahan. Silakan coba lagi.');
